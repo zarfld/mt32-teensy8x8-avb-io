@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "7dd794f26a1374ef49ba6572d6751c95b722b978",
-  "workflow_run_id": null,
+  "source_commit": "f90d4874c085266bad9ccf3c379508f173f93bfb",
+  "workflow_run_id": "50533589048",
   "kicad_version": "10.0.8",
   "physical_acceptance": false,
   "projects": {
