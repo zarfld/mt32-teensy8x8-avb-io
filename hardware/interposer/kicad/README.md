@@ -8,6 +8,14 @@ Open `mt32-teensy8x8-interposer.kicad_pro` in KiCad 10.0.8. The schematic,
 board and project-local footprint library are version-controlled. The project
 does not transfer MT32 power rails to the AudioBoard.
 
+## PCB layout preview — latest successfully validated main design
+
+![KiCad render of the MT32 interposer PCB top side](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/top.png)
+
+[Bottom view](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/bottom.png) · [Top copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-f-cu.svg) · [Inner ground plane](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-in1-cu.svg) · [Inner signal layer](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-in2-cu.svg) · [Bottom copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-b-cu.svg) · [Source commit and checksums](https://github.com/zarfld/mt32-teensy8x8-avb-io/blob/pcb-previews/mt32-interposer/manifest.json)
+
+KiCad generates these images from the real board, not from an illustration. The README uses the managed `pcb-previews` branch, which successful main-branch CI runs update automatically. PRs and failed CI runs do not replace the published preview. The initial preview was rendered from the validated main commit; component models and physical fit are not implied by the images.
+
 ## Geometry and electrical design
 
 - Nominal PCB envelope: 35.56 mm × 17.78 mm; nominal thickness: 1.6 mm.
