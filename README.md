@@ -2,7 +2,7 @@
 
 MT32 Milan/AVB to TDM 8x8 audio I/O integration prototype
 
-> ⚠️ This is not a production-ready hardware design. All schematics, pin mappings, and measurements are working assumptions under active verification.
+> This repository contains a digitally validated engineering candidate, not a production-ready hardware design. Physical fit, electrical compatibility and safe bring-up remain unverified.
 
 ---
 
@@ -49,6 +49,28 @@ The Teensy8x8AudioBoard is an acceptable bring-up platform even though it does n
 
 ---
 
+## MT32 Interposer — KiCad Revision A
+
+The editable [KiCad project](hardware/interposer/kicad/) is available in the repository.
+Open [mt32-teensy8x8-interposer.kicad_pro](hardware/interposer/kicad/mt32-teensy8x8-interposer.kicad_pro) with KiCad 10.0.8.
+
+- [Electrical schematic](hardware/interposer/kicad/mt32-teensy8x8-interposer.kicad_sch)
+- [Routed four-layer PCB](hardware/interposer/kicad/mt32-teensy8x8-interposer.kicad_pcb)
+- [Design decisions, reference CAD and outstanding physical checks](hardware/interposer/kicad/README.md)
+- [Pin-mapping and mechanical validation contract](hardware/interposer/validation/README.md)
+
+Revision A is a passive Teensy 4.0 socket-replacement candidate. It connects the eight required audio/control signals and common ground, with the MT32 power rails and unused pins intentionally isolated. The nominal 35.56 mm × 17.78 mm PCB has two rows of 14 socket pads on 2.54 mm pitch, spaced 15.24 mm apart, and a 30-position 0.50 mm-pitch FFC connector candidate. CI compares the actual socket pad positions against the pinned Rev M native AudioBoard CAD.
+
+**Do not use a green CI result as a manufacturing or power-up release.** Socket height, component clearance, FFC cable orientation and insertion clearance, independent power, clocking and codec operation still require verification.
+
+## Automated PCB Validation
+
+[GitHub Actions — PCB validation](https://github.com/zarfld/mt32-teensy8x8-avb-io/actions/workflows/pcb-validation.yml) runs after every push and pull request. The workflow checks the project registry, runs validator tests, native KiCad ERC and DRC with zone refill, schematic-to-PCB parity, pin mapping and the planar CAD comparison. Per-project reports are uploaded as artifacts; all required checks must pass the aggregate PCB validation gate.
+
+Additional PCB projects and their specific tests are registered in [hardware/pcb-projects.json](hardware/pcb-projects.json) without changing the common workflow. See [the PCB CI architecture and extension guide](docs/pcb-validation.md).
+
+---
+
 ## Third-Party Projects (Submodules)
 
 Third-party repositories are referenced as Git submodules under `external/`. They keep their own licenses; this repository does not relicense upstream material. See [`LICENSES.md`](LICENSES.md) and [`docs/submodules.md`](docs/submodules.md).
@@ -85,4 +107,4 @@ The long-term goal of this project is to produce a compact 1U (or similar form-f
 
 ## Status
 
-🚧 **Pre-alpha — structure and documentation scaffold only.** No verified schematics, no measured values, no PCB layouts yet.
+**Pre-alpha — Revision A interposer designed and digitally validated.** The schematic and routed PCB are present, with automated electrical, layout and planar mechanical checks. Physical assembly, measured electrical behavior and end-to-end 8×8 audio bring-up have not been verified.
