@@ -55,25 +55,27 @@ The editable [KiCad project](hardware/interposer/kicad/) is available in the rep
 Open [mt32-teensy8x8-interposer.kicad_pro](hardware/interposer/kicad/mt32-teensy8x8-interposer.kicad_pro) with KiCad 10.0.8.
 
 - [Electrical schematic](hardware/interposer/kicad/mt32-teensy8x8-interposer.kicad_sch)
-- [Routed four-layer PCB](hardware/interposer/kicad/mt32-teensy8x8-interposer.kicad_pcb)
+- [Routed two-layer PCB](hardware/interposer/kicad/mt32-teensy8x8-interposer.kicad_pcb)
 - [Design decisions, reference CAD and outstanding physical checks](hardware/interposer/kicad/README.md)
 - [Pin-mapping and mechanical validation contract](hardware/interposer/validation/README.md)
 
 ### PCB layout preview — latest successfully validated main design
 
+![All copper routing viewed from the top: front red, back blue](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/routing.svg)
+
 ![KiCad render of the MT32 interposer PCB top side](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/top.png)
 
-[Bottom view](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/bottom.png) · [Top copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-f-cu.svg) · [Inner ground plane](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-in1-cu.svg) · [Inner signal layer](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-in2-cu.svg) · [Bottom copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-b-cu.svg) · [Source commit and checksums](https://github.com/zarfld/mt32-teensy8x8-avb-io/blob/pcb-previews/mt32-interposer/manifest.json)
+[Bottom view](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/bottom.png) · [Top copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-f-cu.svg) · [Bottom copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-b-cu.svg) · [Source commit and checksums](https://github.com/zarfld/mt32-teensy8x8-avb-io/blob/pcb-previews/mt32-interposer/manifest.json)
 
-KiCad generates these images from the real board, not from an illustration. The README uses the managed `pcb-previews` branch, which successful main-branch CI runs update automatically. PRs and failed CI runs do not replace the published preview. The initial preview was rendered from the validated main commit; component models and physical fit are not implied by the images.
+KiCad generates these images from the real board, not from an illustration. The README uses the managed `pcb-previews` branch, which successful main-branch CI runs update automatically. PRs and failed CI runs do not replace the published preview. The combined routing view shows both copper layers in the same top-view orientation, with front copper in red and back copper in blue. Copper pours are omitted in this visualization only, to expose the actual routes, pads and vias. Individual copper plots include filled zones. Component models and physical fit are not implied by the images. Until the new main build publishes successfully, the previously published preview remains visible.
 
-Revision A is a passive Teensy 4.0 socket-replacement candidate. It connects the eight required audio/control signals and common ground, with the MT32 power rails and unused pins intentionally isolated. The nominal 35.56 mm × 17.78 mm PCB has two rows of 14 socket pads on 2.54 mm pitch, spaced 15.24 mm apart, and a 30-position 0.50 mm-pitch FFC connector candidate. CI compares the actual socket pad positions against the pinned Rev M native AudioBoard CAD.
+Revision A is a passive, two-copper-layer Teensy 4.0 socket-replacement candidate without jumper wires. It connects the eight required audio/control signals and common ground, with the MT32 power rails and unused pins intentionally isolated. The nominal 35.56 mm × 17.78 mm PCB has two rows of 14 socket pads on 2.54 mm pitch, spaced 15.24 mm apart, and a 30-position 0.50 mm-pitch FFC connector candidate. CI compares the actual socket pad positions against the pinned Rev M native AudioBoard CAD.
 
 **Do not use a green CI result as a manufacturing or power-up release.** Socket height, component clearance, FFC cable orientation and insertion clearance, independent power, clocking and codec operation still require verification.
 
 ## Automated PCB Validation
 
-[GitHub Actions — PCB validation](https://github.com/zarfld/mt32-teensy8x8-avb-io/actions/workflows/pcb-validation.yml) runs after every push and pull request. The workflow checks the project registry, runs validator tests, native KiCad ERC and DRC with zone refill, schematic-to-PCB parity, pin mapping and the planar CAD comparison. Per-project reports are uploaded as artifacts; all required checks must pass the aggregate PCB validation gate.
+[GitHub Actions — PCB validation](https://github.com/zarfld/mt32-teensy8x8-avb-io/actions/workflows/pcb-validation.yml) runs after every push and pull request. The workflow checks the project registry, runs validator tests, native KiCad ERC and DRC with zone refill, schematic-to-PCB parity, pin mapping, the interposer's maximum two-copper-layer constraint and the planar CAD comparison. Per-project reports are uploaded as artifacts; all required checks must pass the aggregate PCB validation gate.
 
 Additional PCB projects and their specific tests are registered in [hardware/pcb-projects.json](hardware/pcb-projects.json) without changing the common workflow. See [the PCB CI architecture and extension guide](docs/pcb-validation.md).
 

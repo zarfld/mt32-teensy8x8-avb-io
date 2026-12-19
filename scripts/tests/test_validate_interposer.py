@@ -123,6 +123,20 @@ class Fixture(unittest.TestCase):
     def test_nominal_geometry(self):
         self.geometry()
 
+    def test_two_layer_limit_passes(self):
+        self.pcb.write_text('(kicad_pcb (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (5 "F.SilkS" user)))')
+        self.assertEqual(v.check_layer_limit(self.c, self.pcb), ["F.Cu", "B.Cu"])
+
+    def test_four_layer_limit_fails(self):
+        self.pcb.write_text('(kicad_pcb (layers (0 "F.Cu" signal) (4 "In1.Cu" signal) (6 "In2.Cu" signal) (2 "B.Cu" signal)))')
+        with self.assertRaisesRegex(v.ValidationError, "TC-LAYER-001"):
+            v.check_layer_limit(self.c, self.pcb)
+
+    def test_missing_layer_inventory_fails(self):
+        self.pcb.write_text('(kicad_pcb (layers (5 "F.SilkS" user)))')
+        with self.assertRaisesRegex(v.ValidationError, "TC-LAYER-001"):
+            v.check_layer_limit(self.c, self.pcb)
+
     def test_wrong_ffc_pitch(self):
         with self.assertRaisesRegex(v.ValidationError, "TC-MECH-003"):
             self.geometry(pitch=1.0)

@@ -10,11 +10,13 @@ does not transfer MT32 power rails to the AudioBoard.
 
 ## PCB layout preview — latest successfully validated main design
 
+![All copper routing viewed from the top: front red, back blue](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/routing.svg)
+
 ![KiCad render of the MT32 interposer PCB top side](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/top.png)
 
-[Bottom view](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/bottom.png) · [Top copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-f-cu.svg) · [Inner ground plane](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-in1-cu.svg) · [Inner signal layer](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-in2-cu.svg) · [Bottom copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-b-cu.svg) · [Source commit and checksums](https://github.com/zarfld/mt32-teensy8x8-avb-io/blob/pcb-previews/mt32-interposer/manifest.json)
+[Bottom view](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/bottom.png) · [Top copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-f-cu.svg) · [Bottom copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-b-cu.svg) · [Source commit and checksums](https://github.com/zarfld/mt32-teensy8x8-avb-io/blob/pcb-previews/mt32-interposer/manifest.json)
 
-KiCad generates these images from the real board, not from an illustration. The README uses the managed `pcb-previews` branch, which successful main-branch CI runs update automatically. PRs and failed CI runs do not replace the published preview. The initial preview was rendered from the validated main commit; component models and physical fit are not implied by the images.
+KiCad generates these images from the real board, not from an illustration. The README uses the managed `pcb-previews` branch, which successful main-branch CI runs update automatically. PRs and failed CI runs do not replace the published preview. The combined routing view shows both copper layers in the same top-view orientation, with front copper in red and back copper in blue. Copper pours are omitted in this visualization only, to expose the actual routes, pads and vias. Individual copper plots include filled zones. Component models and physical fit are not implied by the images. Until the new main build publishes successfully, the previously published preview remains visible.
 
 ## Geometry and electrical design
 
@@ -25,11 +27,18 @@ KiCad generates these images from the real board, not from an illustration. The 
 - J1: Hirose FH12-30S-0.5SH(55) horizontal bottom-contact FFC candidate,
   30 positions, 0.50 mm pitch. See the [manufacturer product page][hirose].
   Cable insertion is toward the J2 side of the interposer.
-- Four copper layers: F.Cu breakout, In1.Cu solid ground return, In2.Cu
-  and B.Cu signals. All eight required signal nets and twelve FFC ground
-  pins are connected to the specified socket endpoints/ground.
-- Trace widths: 0.15 mm at the FFC escape, 0.25 mm for signal routing;
-  0.50 mm vias with 0.30 mm drill, 0.20 mm copper clearance.
+- Two copper layers: F.Cu and B.Cu, with ground pours on both layers,
+  four signal vias and four ground stitching vias. All eight required signal
+  nets and twelve FFC ground pins are connected to the specified socket
+  endpoints/ground. No jumper wire is required. Neither layer is an
+  uninterrupted ground plane.
+- Trace width: 0.15 mm; 0.50 mm vias with 0.30 mm drill and 0.20 mm
+  copper clearance per the existing design rules. Signal integrity and
+  return-path performance remain unverified on hardware.
+- Single-layer routing with unchanged connector positions was investigated,
+  including a one-jumper option; no complete valid route was found in the
+  attempted layouts. This does not prove single-layer routing impossible.
+  The two-layer design is the selected candidate, enforced by CI.
 - FFC contacts 1–4 and the unused FFC/socket pins are explicitly marked
   no-connect, including VIN and 3.3V. The two J1 mounting pads form one
   isolated mechanical terminal; they are not tied to signal or ground.
@@ -63,7 +72,10 @@ Before fabrication or connection:
 1. Verify the actual AudioBoard revision, fitted socket type, pin size,
    engagement and standoff. The interposer requires mating male pins
    protruding toward the AudioBoard; choose the physical header/assembly
-   option with sufficient clearance above the existing components.
+   option with sufficient clearance above the existing components. The
+   plated through-holes allow soldering from the top with mating pin ends
+   protruding underneath; this does not remove the need to verify height,
+   pin length and cable clearance.
 2. Confirm cable contact orientation, continuity from MT32 X3 pin 1–30
    to J1 pin 1–30, and matching thickness/contact type. The proposed J1
    is a candidate cable termination, not a confirmed mating assembly.
@@ -81,7 +93,7 @@ Before fabrication or connection:
 The [repository-wide PCB CI](../../../docs/pcb-validation.md) runs on
 every push and pull request. The [interposer gates](../validation/README.md)
 check ERC, DRC including zone refill and schematic parity, all pin
-connections, geometric layout, the independent reference mapping, and
+connections, geometric layout, the two-copper-layer limit, the independent reference mapping, and
 the planar MC1 CAD comparison. Passing these checks does not clear
 the physical gates above.
 

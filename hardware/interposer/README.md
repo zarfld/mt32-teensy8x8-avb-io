@@ -27,7 +27,7 @@ Revision A is a passive Teensy 4.0 socket-replacement adapter PCB candidate that
 
 ## Status
 
-**Revision A engineering candidate:** editable schematic and routed four-layer PCB are present in [kicad/](kicad/). Native ERC, DRC, schematic-to-PCB parity, candidate pin mapping and the planar CAD comparison run automatically in GitHub CI. The physical pin map, actual connector and electrical bring-up remain unverified. See [design details and open physical gates](kicad/README.md).
+**Revision A engineering candidate:** editable schematic and routed two-layer PCB are present in [kicad/](kicad/). Native ERC, DRC, schematic-to-PCB parity, candidate pin mapping, the maximum two-copper-layer constraint and the planar CAD comparison run automatically in GitHub CI. The physical pin map, actual connector and electrical bring-up remain unverified. See [design details and open physical gates](kicad/README.md).
 
 ## Directory Layout
 
