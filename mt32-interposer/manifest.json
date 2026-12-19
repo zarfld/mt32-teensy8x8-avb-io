@@ -2,46 +2,47 @@
   "status": "PASS",
   "project_id": "mt32-interposer",
   "project": "hardware/interposer/kicad/mt32-teensy8x8-interposer.kicad_pcb",
-  "source_commit": "f90d4874c085266bad9ccf3c379508f173f93bfb",
+  "source_commit": "1e472a00274d7d90493dca692848ec84e7e4e876",
   "kicad_version": "10.0.8",
   "physical_acceptance": false,
   "files": [
     {
       "name": "top.png",
-      "sha256": "9e82c44a6aa0bf22c4a95a506390e11bff2ef9212f2b42dacbdfd4e63867f1fc",
-      "bytes": 39932
+      "sha256": "36f8b1a8336a4ffa448467c29b95c7000e61bfba1e219406a2ce715383118190",
+      "bytes": 42375
     },
     {
       "name": "bottom.png",
-      "sha256": "b3781c76ec4a24af7e9000ece0acb2735faf93bc481c1cbbf4a29c808054d409",
-      "bytes": 30626
+      "sha256": "9d9bbd4cb228a0c10279594cc906bcc6dba1d418471916a619b03059f518fc45",
+      "bytes": 33369
     },
     {
       "name": "copper-f-cu.svg",
-      "sha256": "3467824c227a2f992aac2bc3ca0219ce7f2a0bdcca17c25f9b1face5b7131f76",
-      "bytes": 25462
-    },
-    {
-      "name": "copper-in1-cu.svg",
-      "sha256": "3c1a8994d2ee7b06e7161f1ab631b6d85986e372621429011938841ba4f22e27",
-      "bytes": 30051
-    },
-    {
-      "name": "copper-in2-cu.svg",
-      "sha256": "9d1e1319208420b6ff054f55490413a9560acc5c043fb135d27c490d07077782",
-      "bytes": 13007
+      "sha256": "882495954f3385fe9ddf6574e52be7843418de087527a70e5c05114974545df2",
+      "bytes": 53835
     },
     {
       "name": "copper-b-cu.svg",
-      "sha256": "c7e9a3f313033ad65d4bc6adc306466188f8381d3d9c0818ca9056980b6f31ee",
-      "bytes": 15706
+      "sha256": "a5ff48f7f68522996d770ee33900cd687c4bc12a463361b37b6f8503091a0c52",
+      "bytes": 23093
+    },
+    {
+      "name": "routing.svg",
+      "sha256": "0d7887d67b69b5e5e946a74ac34529829225828eed5cc003cdaab3cae8a6994e",
+      "bytes": 32052
     }
   ],
-  "board_sha256": "6263c06561f4e9d285808a7ecaf942ec937ab5c4b7265966c9de4ca9ea23b32d",
+  "board_sha256": "714cc125d46ab47fada0d75563b2b52df8ade1552eee1b76c634af4fb85f42b5",
   "copper_layers": [
     "F.Cu",
-    "In1.Cu",
-    "In2.Cu",
     "B.Cu"
-  ]
+  ],
+  "routing_view": {
+    "orientation": "top",
+    "layers": [
+      "F.Cu",
+      "B.Cu"
+    ],
+    "top_level_zones_omitted": 2
+  }
 }
