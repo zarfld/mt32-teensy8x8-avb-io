@@ -96,3 +96,54 @@ jobs:
           test "$TESTS" = success
           test "$REFERENCES" = success
           test "$NATIVE" = success
+
+  pcb-preview:
+    name: Generate PCB previews (${{ matrix.project_id }})
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Render board and all copper layers
+        env:
+          PROJECT_ID: ${{ matrix.project_id }}
+        run: python3 scripts/render_pcb_previews.py --project-id "$PROJECT_ID" --docker
+      - name: Upload PCB preview evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.project_id }}
+          path: output/pcb-previews/${{ matrix.project_id }}/
+          if-no-files-found: error
+
+  publish-previews:
+    name: Publish latest successful main PCB previews
+    needs: [pcb-gate, pcb-preview]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: pcb-preview-publication-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: preview-*
+          path: ${{ runner.temp }}/pcb-preview-artifacts
+      - name: Verify and stage previews from this exact main commit
+        run: |
+          python3 scripts/stage_pcb_previews.py \
+            --artifacts "$RUNNER_TEMP/pcb-preview-artifacts" \
+            --output "$RUNNER_TEMP/pcb-preview-stage" \
+            --source-commit "$GITHUB_SHA"
+      - name: Publish to generated-assets branch
+        run: |
+          bash scripts/publish_pcb_previews.sh "$GITHUB_SHA" \
+            "$RUNNER_TEMP/pcb-preview-stage" "$RUNNER_TEMP/pcb-preview-worktree"

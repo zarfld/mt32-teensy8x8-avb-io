@@ -50,3 +50,13 @@ A successful check writes a JSON report with `"status": "PASS"` and `"physical_a
 Each matrix job uploads its own artifacts from `output/pcb-validation/<project-id>/<phase>/`, including native reports, netlist, script logs and summaries. The aggregate gate requires registry discovery, unit/negative tests and both validation matrices to succeed; no skipped or cancelled job can satisfy it. Branch protection is a separate repository setting; this workflow does not modify it.
 
 The MT32 interposer's existing [board-specific contract and checks](../hardware/interposer/validation/README.md) remain applicable. Its source pin mapping and physical-verification constraints are unchanged.
+
+## Automatic layout previews
+
+The independent preview matrix uses the same pinned KiCad version as the validation matrix. For each registered PCB it renders a top and bottom PNG and exports an SVG of every enabled copper layer (including the internal layers). The bottom copper plot is mirrored for a bottom-side view; SVG exports check/refill copper zones and exclude the drawing sheet. PNGs render the committed board, and may omit component models unavailable in the container. Neither image generation nor publication implies physical acceptance.
+
+The workflow uploads `preview-<project-id>` artifacts for every push and pull request. Each manifest identifies the exact checkout commit, source-board SHA-256, KiCad version and generated file hashes. Failed or missing images are reported independently; the existing PCB validation gate remains unchanged.
+
+Only a successful push run on `main` whose validation gate **and** preview matrix pass can publish images. A dedicated write-scoped job stages the exact validated commit's complete image set, verifies each manifest against its actual board, and updates the managed [pcb-previews branch](https://github.com/zarfld/mt32-teensy8x8-avb-io/tree/pcb-previews). It never writes to the design branch, never force-pushes, and rejects/supersedes stale main runs. The branch contains generated assets and manifests only, including an index recording the source commit and run ID. PR builds cannot publish; failed runs retain the last successful published images. GitHub image caching may delay visibility briefly. Do not edit or merge the generated branch into the design branch.
+
+The root README references the stable published preview URLs. New registered boards automatically receive images and publication entries; add a README image link for a new board only if it should be featured in the README.

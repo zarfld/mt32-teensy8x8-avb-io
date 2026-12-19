@@ -59,6 +59,14 @@ Open [mt32-teensy8x8-interposer.kicad_pro](hardware/interposer/kicad/mt32-teensy
 - [Design decisions, reference CAD and outstanding physical checks](hardware/interposer/kicad/README.md)
 - [Pin-mapping and mechanical validation contract](hardware/interposer/validation/README.md)
 
+### PCB layout preview — latest successfully validated main design
+
+![KiCad render of the MT32 interposer PCB top side](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/top.png)
+
+[Bottom view](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/bottom.png) · [Top copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-f-cu.svg) · [Inner ground plane](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-in1-cu.svg) · [Inner signal layer](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-in2-cu.svg) · [Bottom copper](https://raw.githubusercontent.com/zarfld/mt32-teensy8x8-avb-io/pcb-previews/mt32-interposer/copper-b-cu.svg) · [Source commit and checksums](https://github.com/zarfld/mt32-teensy8x8-avb-io/blob/pcb-previews/mt32-interposer/manifest.json)
+
+KiCad generates these images from the real board, not from an illustration. The README uses the managed `pcb-previews` branch, which successful main-branch CI runs update automatically. PRs and failed CI runs do not replace the published preview. The initial preview was rendered from the validated main commit; component models and physical fit are not implied by the images.
+
 Revision A is a passive Teensy 4.0 socket-replacement candidate. It connects the eight required audio/control signals and common ground, with the MT32 power rails and unused pins intentionally isolated. The nominal 35.56 mm × 17.78 mm PCB has two rows of 14 socket pads on 2.54 mm pitch, spaced 15.24 mm apart, and a 30-position 0.50 mm-pitch FFC connector candidate. CI compares the actual socket pad positions against the pinned Rev M native AudioBoard CAD.
 
 **Do not use a green CI result as a manufacturing or power-up release.** Socket height, component clearance, FFC cable orientation and insertion clearance, independent power, clocking and codec operation still require verification.
