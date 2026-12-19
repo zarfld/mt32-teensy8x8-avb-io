@@ -1,0 +1,60 @@
+name: PCB validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validator-tests:
+    name: Validator unit and negative tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run tests
+        run: python3 -m unittest discover -s scripts/tests -v
+
+  reference-validation:
+    name: Pinned reference designs and candidate pin map
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout pinned reference submodules
+        run: |
+          git submodule update --init external/joyned_mt32-evk external/Teensy8x8AudioBoard
+          mkdir -p output/pcb-validation/reference
+          git submodule status external/joyned_mt32-evk external/Teensy8x8AudioBoard | tee output/pcb-validation/reference/submodules.txt
+          if grep -Eq '^[-+U]' output/pcb-validation/reference/submodules.txt; then exit 1; fi
+      - name: Validate source pin mapping
+        run: python3 scripts/validate_interposer.py reference --report output/pcb-validation/reference/summary.json
+      - name: Upload reference evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-validation
+          path: output/pcb-validation/reference/
+          if-no-files-found: warn
+
+  native-validation:
+    name: KiCad ERC DRC parity and candidate assertions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate KiCad project
+        run: python3 scripts/run_kicad_checks.py --docker
+      - name: Upload native evidence (including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-validation
+          path: output/pcb-validation/native/
+          if-no-files-found: error

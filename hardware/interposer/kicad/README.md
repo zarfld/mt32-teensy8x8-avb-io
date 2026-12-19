@@ -24,7 +24,11 @@ hardware/interposer/kicad/
 
 ## Notes
 
-- Use KiCad 7 or later.
+- Use KiCad 10.0.8, the pinned CI baseline. Coordinate any version change with the validation tooling.
 - The interposer is passive (or near-passive): primarily wire routing, possibly a BCLK inversion gate if needed.
 - FFC connector footprint for the MT32 30-pin FFC must be verified against the actual connector pitch and lock type.
 - Board thickness and FFC connector mounting should be compatible with the MT32 EVK mechanical envelope.
+
+## Continuous integration
+
+The [verification gates](../validation/README.md) run on every push and pull request. The native job is intentionally blocked until the project, schematic, PCB and design bindings exist. Passing digital checks does not replace the physical prerequisites above.

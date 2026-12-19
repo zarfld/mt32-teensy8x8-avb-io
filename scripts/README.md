@@ -1,8 +1,6 @@
 # Scripts
 
-🚧 **Placeholder — no scripts yet.**
-
-This directory will contain helper scripts for this project, such as:
+This directory contains automation and is intended for additional helper scripts, such as:
 
 - I2C register dump / codec diagnostic scripts.
 - Logic analyser export parsers.
@@ -15,3 +13,7 @@ This directory will contain helper scripts for this project, such as:
 - Prefer Python 3 for portability.
 - Do not include scripts that require proprietary tools not available to contributors.
 - Do not commit scripts that contain credentials, API keys, or other secrets.
+
+## Interposer validation
+
+See the [verification gates](../hardware/interposer/validation/README.md) for the local and CI commands, native reports, and negative tests.
