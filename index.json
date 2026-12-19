@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "source_commit": "7dd794f26a1374ef49ba6572d6751c95b722b978",
+  "workflow_run_id": null,
+  "kicad_version": "10.0.8",
+  "physical_acceptance": false,
+  "projects": {
+    "mt32-interposer": {
+      "project": "hardware/interposer/kicad/mt32-teensy8x8-interposer.kicad_pcb",
+      "board_sha256": "6263c06561f4e9d285808a7ecaf942ec937ab5c4b7265966c9de4ca9ea23b32d",
+      "files": [
+        "bottom.png",
+        "copper-b-cu.svg",
+        "copper-f-cu.svg",
+        "copper-in1-cu.svg",
+        "copper-in2-cu.svg",
+        "top.png"
+      ]
+    }
+  }
+}

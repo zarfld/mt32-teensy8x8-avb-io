@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "project_id": "mt32-interposer",
+  "project": "hardware/interposer/kicad/mt32-teensy8x8-interposer.kicad_pcb",
+  "source_commit": "7dd794f26a1374ef49ba6572d6751c95b722b978",
+  "kicad_version": "10.0.8",
+  "physical_acceptance": false,
+  "files": [
+    {
+      "name": "top.png",
+      "sha256": "9e82c44a6aa0bf22c4a95a506390e11bff2ef9212f2b42dacbdfd4e63867f1fc",
+      "bytes": 39932
+    },
+    {
+      "name": "bottom.png",
+      "sha256": "b3781c76ec4a24af7e9000ece0acb2735faf93bc481c1cbbf4a29c808054d409",
+      "bytes": 30626
+    },
+    {
+      "name": "copper-f-cu.svg",
+      "sha256": "3b6652dd5bd5fa90db9325ac453717bd3fffd801321ec85fc28149692be2adcd",
+      "bytes": 25462
+    },
+    {
+      "name": "copper-in1-cu.svg",
+      "sha256": "8400aaae4a9080b420b0366999779bc2221d118bebeadec3b8d1dbdb6e1004a0",
+      "bytes": 30051
+    },
+    {
+      "name": "copper-in2-cu.svg",
+      "sha256": "2f75ce647697937ff2c457a72f9cfb7e0b062fdaf4a1dda54035bf321a5518bb",
+      "bytes": 13007
+    },
+    {
+      "name": "copper-b-cu.svg",
+      "sha256": "409342e631e9348835a745fd10035c84d052d22a0af7f63803cad6e58e12551f",
+      "bytes": 15706
+    }
+  ],
+  "board_sha256": "6263c06561f4e9d285808a7ecaf942ec937ab5c4b7265966c9de4ca9ea23b32d",
+  "copper_layers": [
+    "F.Cu",
+    "In1.Cu",
+    "In2.Cu",
+    "B.Cu"
+  ]
+}
