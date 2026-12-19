@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "projects": [
+    {
+      "id": "mt32-interposer",
+      "project": "hardware/interposer/kicad/mt32-teensy8x8-interposer",
+      "submodules": [
+        "external/joyned_mt32-evk",
+        "external/Teensy8x8AudioBoard"
+      ],
+      "reference_checks": [
+        {
+          "id": "upstream-pinmap",
+          "script": "scripts/validate_interposer.py",
+          "args": [
+            "reference"
+          ]
+        }
+      ],
+      "design_checks": [
+        {
+          "id": "candidate-interface",
+          "script": "scripts/validate_interposer.py",
+          "args": [
+            "design"
+          ]
+        },
+        {
+          "id": "reference-planar-cad",
+          "script": "scripts/validate_interposer_mechanical.py",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+name: PCB validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    name: Discover and validate PCB registry
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.registry.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate registry and discover projects
+        id: registry
+        run: python3 scripts/pcb_registry.py --github-output
+
+  validator-tests:
+    name: Validator unit and negative tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run tests
+        run: python3 -m unittest discover -s scripts/tests -v
+
+  reference-validation:
+    name: Reference validation (${{ matrix.project_id }})
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run registered reference checks
+        env:
+          PROJECT_ID: ${{ matrix.project_id }}
+        run: python3 scripts/run_kicad_checks.py --phase reference --project-id "$PROJECT_ID"
+      - name: Upload reference evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-${{ matrix.project_id }}
+          path: output/pcb-validation/${{ matrix.project_id }}/reference/
+          if-no-files-found: error
+
+  native-validation:
+    name: Native KiCad and design tests (${{ matrix.project_id }})
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run native ERC, DRC, parity and registered design checks
+        env:
+          PROJECT_ID: ${{ matrix.project_id }}
+        run: python3 scripts/run_kicad_checks.py --phase native --project-id "$PROJECT_ID" --docker
+      - name: Upload native evidence (including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.project_id }}
+          path: output/pcb-validation/${{ matrix.project_id }}/native/
+          if-no-files-found: error
+
+  pcb-gate:
+    name: PCB validation gate
+    needs: [discover, validator-tests, reference-validation, native-validation]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all registered PCB checks
+        env:
+          DISCOVERY: ${{ needs.discover.result }}
+          TESTS: ${{ needs.validator-tests.result }}
+          REFERENCES: ${{ needs.reference-validation.result }}
+          NATIVE: ${{ needs.native-validation.result }}
+        run: |
+          echo "Discovery=$DISCOVERY tests=$TESTS references=$REFERENCES native=$NATIVE"
+          test "$DISCOVERY" = success
+          test "$TESTS" = success
+          test "$REFERENCES" = success
+          test "$NATIVE" = success
