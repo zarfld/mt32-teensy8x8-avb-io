@@ -47,7 +47,8 @@ class PreviewStaging(unittest.TestCase):
             (manifest_dir / "manifest.json").write_text(json.dumps({
                 "status": "PASS", "project_id": pid, "project": str(project.with_suffix(".kicad_pcb")),
                 "source_commit": SHA, "kicad_version": render.VERSION, "physical_acceptance": False,
-                "files": files, "board_sha256": render.digest(board), "copper_layers": layers}))
+                "files": files, "board_sha256": render.digest(board), "copper_layers": layers,
+                "routing_view": {"orientation": "top", "layers": layers, "top_level_zones_omitted": 0}}))
             (manifest_dir / "render.log").write_text("Not a public asset")
         (self.root / "hardware/pcb-projects.json").write_text(json.dumps({
             "schema_version": 1, "projects": entries}))
@@ -61,6 +62,8 @@ class PreviewStaging(unittest.TestCase):
         self.assertEqual(set(index["projects"]), {"primary", "secondary"})
         self.assertTrue((self.dest / "secondary/copper-in2-cu.svg").exists())
         self.assertFalse((self.dest / "primary/copper-in2-cu.svg").exists())
+        self.assertTrue((self.dest / "primary/routing.svg").exists())
+        self.assertTrue((self.dest / "secondary/routing.svg").exists())
         self.assertFalse((self.dest / "primary/render.log").exists())
 
     def test_missing_board_artifact(self):
@@ -95,6 +98,19 @@ class PreviewStaging(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "file list"):
             self.run_stage()
 
+    def test_missing_routing_image(self):
+        (self.artifacts / "preview-primary/routing.svg").unlink()
+        with self.assertRaisesRegex(ValidationError, "Corrupted or substituted"):
+            self.run_stage()
+
+    def test_wrong_routing_metadata(self):
+        mf = self.artifacts / "preview-secondary/manifest.json"
+        data = json.loads(mf.read_text())
+        data["routing_view"]["layers"].remove("In2.Cu")
+        mf.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValidationError, "routing view metadata"):
+            self.run_stage()
+
     def test_no_stale_output(self):
         self.dest.mkdir()
         (self.dest / "old").write_text("old")
@@ -106,6 +122,35 @@ class PreviewStaging(unittest.TestCase):
         self.assertIn("--mirror", commands["copper-b-cu.svg"])
         self.assertNotIn("--mirror", commands["copper-f-cu.svg"])
         self.assertIn("--check-zones", commands["copper-f-cu.svg"])
+
+    def test_routing_overlay_all_layers(self):
+        layers = ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]
+        reduced = Path("scratch/pcb.kicad_pcb")
+        commands = render.preview_commands(Path("pcb.kicad_pcb"), Path("out"), layers, reduced)
+        overlay = commands["routing.svg"]
+        self.assertEqual(overlay[overlay.index("--layers") + 1], ",".join(layers + ["F.SilkS", "Edge.Cuts"]))
+        self.assertEqual(overlay[-1], str(reduced))
+        self.assertNotIn("--mirror", overlay)
+        self.assertNotIn("--check-zones", overlay)
+        self.assertEqual(commands["copper-in1-cu.svg"][-1], "pcb.kicad_pcb")
+
+
+class ZoneFreeSource(unittest.TestCase):
+    def test_only_top_level_zones_removed(self):
+        objects = ['(segment (start 0 0) (end 1 1))', '(via (at 0 0))',
+                   r'(footprint "a(\"b)" (zone (name "nested")) (pad "1" thru_hole))']
+        zones = ['(zone (net 1) (filled_polygon (pts (xy 0 0))))', '( zone (name "plane (2)"))']
+        original = '(kicad_pcb ' + objects[0] + zones[0] + objects[1] + zones[1] + objects[2] + ')'
+        self.assertEqual(render.zone_free_source(original), ('(kicad_pcb ' + ''.join(objects) + ')', 2))
+
+    def test_no_zones_unchanged(self):
+        board = '(kicad_pcb (version 20260101) (gr_text "text (zone)"))\n'
+        self.assertEqual(render.zone_free_source(board), (board, 0))
+
+    def test_unbalanced_source_rejected(self):
+        for board in ('(kicad_pcb (zone)', '(kicad_pcb (zone (name "x)))', '(kicad_pcb))'):
+            with self.subTest(board=board), self.assertRaises(ValidationError):
+                render.zone_free_source(board)
 
 
 class GitPublisher(unittest.TestCase):

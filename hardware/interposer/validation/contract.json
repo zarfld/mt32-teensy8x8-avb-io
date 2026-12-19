@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "status": "REFERENCE_CANDIDATE_NOT_PHYSICALLY_VERIFIED",
+  "max_copper_layers": 2,
   "reference": {
     "mt32_nets_by_pad": [
       "5V0",

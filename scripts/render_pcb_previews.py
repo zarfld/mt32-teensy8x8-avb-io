@@ -8,6 +8,7 @@ import re
 import struct
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 from pcb_registry import ROOT, load_registry, require
@@ -29,7 +30,46 @@ def copper_layers(board):
     return layers
 
 
-def preview_commands(board, destination, layers):
+def zone_free_source(text):
+    """Remove only complete top-level zone forms from a visualization copy.
+
+    All track, pad, via and outline objects (including nested footprint
+    forms) retain their original serialized geometry. Quoted strings and
+    escaped quotes cannot be mistaken for S-expression boundaries.
+    """
+    require(re.match(r"\s*\(kicad_pcb(?=\s|\))", text), "Invalid PCB root")
+    depth = 0
+    start = None
+    quoted = escaped = False
+    spans = []
+    for i, char in enumerate(text):
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif char == "(":
+            if depth == 1:
+                start = i
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            require(depth >= 0, "Invalid PCB parentheses")
+            if depth == 1 and start is not None:
+                if re.match(r"\(\s*zone(?=\s|\))", text[start:i+1]):
+                    spans.append((start, i+1))
+                start = None
+    require(depth == 0 and not quoted, "Unbalanced PCB source")
+    for start, stop in reversed(spans):
+        text = text[:start] + text[stop:]
+    return text, len(spans)
+
+
+def preview_commands(board, destination, layers, routing_board=None):
     commands = {}
     for side in ("top", "bottom"):
         name = f"{side}.png"
@@ -46,6 +86,14 @@ def preview_commands(board, destination, layers):
         if layer == "B.Cu":
             commands[name].append("--mirror")
         commands[name] += ["-o", str(destination / name), str(board)]
+    # Same top-view coordinate frame for all copper layers (no mirror).
+    # Ground/other plane fills are omitted only from this visualization.
+    # Per-layer plots above continue to show the actual refilled zones.
+    commands["routing.svg"] = ["pcb", "export", "svg", "--mode-single", "--page-size-mode", "2",
+                               "--exclude-drawing-sheet", "--layers",
+                               ",".join([*layers, "F.SilkS", "Edge.Cuts"]),
+                               "-o", str(destination / "routing.svg"),
+                               str(routing_board if routing_board is not None else board)]
     return commands
 
 
@@ -117,9 +165,16 @@ def main():
         if args.docker:
             run("image", ["docker", "pull", IMAGE])
         require(run("version", cli + ["version"]) == VERSION, "Wrong KiCad version")
-        for file, command in preview_commands(board, out_rel, layers).items():
-            run(file, cli + command)
-            manifest["files"].append(inspect_image(out / file))
+        with tempfile.TemporaryDirectory(prefix="routing-", dir=out) as scratch:
+            overlay_board = Path(scratch) / board.name
+            reduced, omitted = zone_free_source((root / board).read_text(encoding="utf-8"))
+            overlay_board.write_text(reduced, encoding="utf-8")
+            manifest["routing_view"] = {"orientation": "top", "layers": layers,
+                                        "top_level_zones_omitted": omitted}
+            for file, command in preview_commands(board, out_rel, layers,
+                                                  overlay_board.relative_to(root)).items():
+                run(file, cli + command)
+                manifest["files"].append(inspect_image(out / file))
         # Plot commands must not modify the source PCB.
         require(digest(root / board) == manifest["board_sha256"], "Source PCB changed during preview generation")
         manifest["status"] = "PASS"

@@ -10,7 +10,7 @@ The shared runner pins KiCad 10.0.8, runs ERC, DRC with zone refill and schemati
 
 ## Contract and design binding
 
-- [contract.json](contract.json) records the source-side reference pinout for all FFC contacts, the candidate logical signal paths, upstream Rev M codec connectivity and nominal Teensy 4.0 socket geometry. The existing candidate CSV is retained and independently cross-checked against the reference data. CSV aliases are explicitly identified; physical verification flags are not promoted.
+- [contract.json](contract.json) records the source-side reference pinout for all FFC contacts, the candidate logical signal paths, upstream Rev M codec connectivity and nominal Teensy 4.0 socket geometry. The contract also sets `max_copper_layers` to 2 for this board. The existing candidate CSV is retained and independently cross-checked against the reference data. CSV aliases are explicitly identified; physical verification flags are not promoted.
 - [design-binding.json](design-binding.json) now binds the actual revision A candidate references and pad identifiers. It does not confirm the physical mating assembly.
 - The initial check profile is the direct passive, socket-replacement candidate from the [preflight](../reference-design-preflight.md), with all FFC power and unused pins isolated. This is a conservative test profile, not approval of the architecture. A reviewed extension is necessary for intentional resistor/buffer paths, alternative connector architectures or optional power links.
 
@@ -35,6 +35,7 @@ Use the [PJRC Teensy 4.0 pinout card](https://www.pjrc.com/teensy/card10a_rev2_w
 | TC-GND-001 | Reference GND contacts and both socket grounds | Candidate |
 | TC-PWR/NC | No supply or unused-interface pad shares a net | Initial passive candidate |
 | TC-MECH-001/002/003/004 | Pad inventory, nominal pitch, row spacing, footprint identity, position and handedness | Candidate |
+| TC-LAYER-001 | Enabled native copper layer inventory does not exceed the contract maximum of two | Digital |
 | Native ERC | All severities and ignored-rule audit | Digital |
 | Native DRC | Refilling, clearance, shorts and missing copper | Digital |
 | Native parity | Schematic and PCB consistency | Digital |

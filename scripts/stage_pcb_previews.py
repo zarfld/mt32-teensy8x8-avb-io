@@ -7,7 +7,7 @@ import shutil
 import sys
 
 from pcb_registry import ROOT, load_registry, require
-from render_pcb_previews import SHA, VERSION, copper_layers, digest, inspect_image, preview_commands
+from render_pcb_previews import SHA, VERSION, copper_layers, digest, inspect_image, preview_commands, zone_free_source
 
 
 def stage(root, artifacts, output, source_commit, run_id=None):
@@ -31,6 +31,10 @@ def stage(root, artifacts, output, source_commit, run_id=None):
                 report["physical_acceptance"] is False and report["project"] == board.as_posix() and
                 report["board_sha256"] == digest(root / board) and report["copper_layers"] == layers,
                 f"Preview source identity/status mismatch: {pid}")
+        _, omitted = zone_free_source((root / board).read_text(encoding="utf-8"))
+        require(report.get("routing_view") == {"orientation": "top", "layers": layers,
+                                               "top_level_zones_omitted": omitted},
+                f"Invalid routing view metadata: {pid}")
         expected = set(preview_commands(board, Path("."), layers))
         files = report["files"]
         require(isinstance(files, list) and len(files) == len(expected) and

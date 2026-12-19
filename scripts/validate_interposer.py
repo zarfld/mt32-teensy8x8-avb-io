@@ -227,6 +227,19 @@ def one(node, name):
     return items[0]
 
 
+def check_layer_limit(c, path):
+    maximum = c["max_copper_layers"]
+    require(type(maximum) is int and maximum >= 1, "Invalid copper layer limit")
+    definitions = one(parse_sexpr(path), "layers")[1:]
+    layers = [entry[1] for entry in definitions if isinstance(entry, list) and len(entry) >= 3
+              and re.fullmatch(r"(?:F|B|In[1-9][0-9]*)\.Cu", entry[1])]
+    require(len(layers) == len(set(layers)) and "F.Cu" in layers,
+            "TC-LAYER-001: missing or invalid copper layer inventory")
+    require(len(layers) <= maximum,
+            f"TC-LAYER-001: board has {len(layers)} copper layers; maximum is {maximum}")
+    return layers
+
+
 def board_inventory(path):
     footprints = {}
     for fp in children(parse_sexpr(path), "footprint"):
@@ -315,8 +328,11 @@ def main():
         else:
             b, mapping, rows = bindings(args.root, c)
             check_connectivity(c, b, mapping, rows, args.netlist)
-            check_geometry(c, b, rows, args.root / args.project.with_suffix(".kicad_pcb"))
-            result.update(status="PASS", evidence_scope="DIGITAL_CANDIDATE_ASSERTIONS")
+            board = args.root / args.project.with_suffix(".kicad_pcb")
+            check_geometry(c, b, rows, board)
+            layers = check_layer_limit(c, board)
+            result.update(status="PASS", evidence_scope="DIGITAL_CANDIDATE_ASSERTIONS",
+                          copper_layers=layers, max_copper_layers=c["max_copper_layers"])
     except (OSError, ValueError, KeyError, TypeError, IndexError, ET.ParseError) as e:
         result["error"] = str(e)
         if str(e).startswith("BLOCKED:"):
