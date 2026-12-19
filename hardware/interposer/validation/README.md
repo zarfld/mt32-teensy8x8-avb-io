@@ -11,7 +11,7 @@ The shared runner pins KiCad 10.0.8, runs ERC, DRC with zone refill and schemati
 ## Contract and design binding
 
 - [contract.json](contract.json) records the source-side reference pinout for all FFC contacts, the candidate logical signal paths, upstream Rev M codec connectivity and nominal Teensy 4.0 socket geometry. The existing candidate CSV is retained and independently cross-checked against the reference data. CSV aliases are explicitly identified; physical verification flags are not promoted.
-- [design-binding.json](design-binding.json) starts deliberately unresolved. Once the candidate architecture is agreed and actual schematic and footprints exist, bind the actual references and pad identifiers. Do not populate this file from a guess or copy unrelated fixture IDs.
+- [design-binding.json](design-binding.json) now binds the actual revision A candidate references and pad identifiers. It does not confirm the physical mating assembly.
 - The initial check profile is the direct passive, socket-replacement candidate from the [preflight](../reference-design-preflight.md), with all FFC power and unused pins isolated. This is a conservative test profile, not approval of the architecture. A reviewed extension is necessary for intentional resistor/buffer paths, alternative connector architectures or optional power links.
 
 The binding schema is version 1. Set the status to `DESIGN_BOUND` only after defining the design-side endpoints. It does not assert physical verification.
@@ -40,6 +40,6 @@ Use the [PJRC Teensy 4.0 pinout card](https://www.pjrc.com/teensy/card10a_rev2_w
 | Native parity | Schematic and PCB consistency | Digital |
 | Mechanical collision, cable orientation, logic levels, timing, power-up and codec initialization | Reviewed CAD/physical evidence | Not proven by CI |
 
-A missing project, schematic, board or binding is not a pass. Before design work, the native gate is intentionally RED/BLOCKED. If a schematic alone is present, ERC and XML export still run; PCB and parity remain blocked. A green native gate after implementation means the digital candidate checks passed; it never waives the remaining [bring-up requirements](../../../docs/bringup-plan.md).
+A missing project, schematic, board or binding is not a pass. The revision A design now supplies all native KiCad files. If these or any required bindings are removed, the native gate is RED/BLOCKED. If a schematic alone is present, ERC and XML export still run; PCB and parity remain blocked. A green native gate after implementation means the digital candidate checks passed; it never waives the remaining [bring-up requirements](../../../docs/bringup-plan.md).
 
-The validator tests intentionally use synthetic inputs to demonstrate detection of invalid connections, geometry, malformed/absent data and suppressed rules. They are not physical measurements and are not a substitute for testing the actual KiCad design. The initial reference checks demonstrate documentary consistency only.
+The validator tests intentionally use synthetic inputs to demonstrate detection of invalid connections, geometry, malformed/absent data and suppressed rules. They are not physical measurements and are not a substitute for testing the actual KiCad design. The upstream pin-map checks demonstrate documentary consistency. The additional reference-planar-cad test compares all 28 actual Rev M MC1 CAD pad centers and checks the nominal outline; vertical fit and hardware remain unverified.
