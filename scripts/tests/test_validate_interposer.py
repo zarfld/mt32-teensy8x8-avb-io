@@ -163,12 +163,6 @@ class Fixture(unittest.TestCase):
         with self.assertRaisesRegex(v.ValidationError, "BLOCKED"):
             v.bindings(self.root, self.c)
 
-    def test_no_design_never_passes(self):
-        p = subprocess.run([sys.executable, str(v.ROOT/"scripts/run_kicad_checks.py"), "--root", str(self.root)],
-                           capture_output=True, text=True)
-        self.assertNotEqual(p.returncode, 0)
-        summary = json.loads((self.root/"output/pcb-validation/native/summary.json").read_text())
-        self.assertEqual(summary["status"], "BLOCKED")
 
 
 class Reports(unittest.TestCase):

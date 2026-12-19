@@ -17,13 +17,7 @@ PADS = Path("external/Teensy8x8AudioBoard/Board Files/Main Board - Rev M/tlv320a
 CSV = INTERPOSER / "pinmap/mt32-to-teensy8x8-pinmap.csv"
 
 
-class ValidationError(ValueError):
-    pass
-
-
-def require(condition, message):
-    if not condition:
-        raise ValidationError(message)
+from pcb_registry import ValidationError, require
 
 
 def read_json(path):
@@ -307,6 +301,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["reference", "design"])
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--project", type=Path, default=PROJECT)
     parser.add_argument("--netlist", type=Path)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
@@ -316,12 +311,12 @@ def main():
         c = contract(args.root)
         if args.mode == "reference":
             check_references(args.root, c)
-            result["status"] = "REFERENCE_CANDIDATE_PASS"
+            result.update(status="PASS", evidence_scope="REFERENCE_CANDIDATE")
         else:
             b, mapping, rows = bindings(args.root, c)
             check_connectivity(c, b, mapping, rows, args.netlist)
-            check_geometry(c, b, rows, args.root / PROJECT.with_suffix(".kicad_pcb"))
-            result["status"] = "DIGITAL_CANDIDATE_ASSERTIONS_PASS"
+            check_geometry(c, b, rows, args.root / args.project.with_suffix(".kicad_pcb"))
+            result.update(status="PASS", evidence_scope="DIGITAL_CANDIDATE_ASSERTIONS")
     except (OSError, ValueError, KeyError, TypeError, IndexError, ET.ParseError) as e:
         result["error"] = str(e)
         if str(e).startswith("BLOCKED:"):
@@ -329,7 +324,7 @@ def main():
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
-    return 0 if result["status"].endswith("_PASS") else 1
+    return 0 if result["status"] == "PASS" else 1
 
 
 if __name__ == "__main__":

@@ -16,4 +16,4 @@ This directory contains automation and is intended for additional helper scripts
 
 ## Interposer validation
 
-See the [verification gates](../hardware/interposer/validation/README.md) for the local and CI commands, native reports, and negative tests.
+See the [repository-wide PCB CI](../docs/pcb-validation.md) for project registration, automatic test dispatch and evidence, and the [interposer verification gates](../hardware/interposer/validation/README.md) for board-specific requirements.

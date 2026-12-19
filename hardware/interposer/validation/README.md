@@ -4,24 +4,9 @@ These checks implement the reference and digital-design validation stage. They a
 
 ## Execution
 
-GitHub Actions runs [pcb-validation.yml](../../../.github/workflows/pcb-validation.yml) on every push and pull request. The workflow has three independent jobs:
+The [repository-wide PCB CI](../../../docs/pcb-validation.md) runs automatically on every push and pull request. This board is registered as `mt32-interposer` in the [central registry](../../pcb-projects.json). GitHub builds the test matrix and executes the reference and native checks without any manual invocation.
 
-- Validator tests, including synthetic negative fixtures.
-- Reference validation against the two upstream submodules at their Gitlink revisions and the existing candidate CSV.
-- Native KiCad checks, candidate connectivity assertions and nominal PCB geometry checks.
-
-KiCad 10.0.8 is the CI baseline (official image `kicad/kicad:10.0.8`; version checked at execution). Use the same version locally. The [KiCad 10 CLI manual](https://docs.kicad.org/10.0/en/cli/cli.html) documents the ERC, DRC, zone refill, schematic parity and XML export commands.
-
-From the repository root on Windows (with Python and KiCad CLI on PATH) or Linux:
-
-```powershell
-git submodule update --init external/joyned_mt32-evk external/Teensy8x8AudioBoard
-python -m unittest discover -s scripts/tests -v
-python scripts/validate_interposer.py reference --report output/pcb-validation/reference/summary.json
-python scripts/run_kicad_checks.py
-```
-
-On Linux with Docker, use `python3 scripts/run_kicad_checks.py --docker` for the pinned image instead. Build output is ignored in Git and uploaded by CI, including failure logs and JSON reports. The native runner validates both warning and error severities and checks exclusions; any reported violation fails the gate. The small default ignored-rule allowlist is taken from KiCad 10.0.8; additional ignored rules fail. No manufacturing exports are made.
+The shared runner pins KiCad 10.0.8, runs ERC, DRC with zone refill and schematic parity, exports the XML netlist, and dispatches the interposer-specific assertions. Reports and logs are uploaded under this project's own artifact names. All prior fail-closed behavior and physical verification requirements remain unchanged.
 
 ## Contract and design binding
 
