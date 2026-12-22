@@ -10,12 +10,12 @@ This document provides a population reference for the various wing board variant
 
 | Wing Board | Purpose | Connectors Needed | Notes |
 |---|---|---|---|
-| TRS Input | Balanced line-level input (TRS) | 8× TRS female jacks (stereo/balanced) | Input only |
-| TRS Output | Balanced line-level output (TRS) | 8× TRS female jacks (stereo/balanced) | Output only |
-| XLR Input | Balanced line-level input (XLR) | 8× XLR-F panel connectors | Input only; no phantom power |
-| XLR Output | Balanced line-level output (XLR) | 8× XLR-M panel connectors | Output only |
-| Combo Input | Combined XLR+TRS input (combo jacks) | 8× Combo XLR/TRS female jacks | Input only |
-| Phantom XLR Input | Balanced mic input with +48 V phantom | 8× XLR-F panel connectors | Future; requires phantom supply |
+| TRS Input | Balanced line-level input (TRS) | 4× TRS female jacks (stereo/balanced) | Input only |
+| TRS Output | Balanced line-level output (TRS) | 4× TRS female jacks (stereo/balanced) | Output only |
+| XLR Input | Balanced line-level input (XLR) | 4× XLR-F panel connectors | Input only; no phantom power |
+| XLR Output | Balanced line-level output (XLR) | 4× XLR-M panel connectors | Output only |
+| Combo Input | Combined XLR+TRS input (combo jacks) | 4× Combo XLR/TRS female jacks | Input only |
+| Phantom XLR Input | Balanced mic input with +48 V phantom | 4× XLR-F panel connectors | Future; requires phantom supply |
 
 ---
 
@@ -23,18 +23,18 @@ This document provides a population reference for the various wing board variant
 
 | Component | Value / Part | Location | Purpose |
 |---|---|---|---|
-| Coupling capacitors | 1 µF or 10 µF, ≥ 10 V (film or X7R ceramic; 50 V acceptable if mechanically fitting) | C1–C8 (each channel hot+cold) | AC coupling, DC blocking |
-| Bleed resistors | 470 kΩ | R1–R8 or equivalent | Discharge DC bias on floating inputs |
+| Coupling capacitors | 10 µF polarized electrolytic as drawn (1 µF possible if verified); voltage rating and physical fit to be verified | C1–C8 (one per leg) | AC coupling, DC blocking; positive terminal toward codec as drawn |
+| Bleed resistors | 470 kΩ | R1–R8 on Mk IV; R9–R16 on older Rev K | Discharge pre-capacitor terminals to AGND |
 | Output protection resistors | **Omitted / linked (0 Ω)** | Series position on output lines | Not needed on input wing |
-| Series insertion footprints | R9–R16 (0 Ω / DNP) | Signal path series position | Reserve for future input pad series element — see `docs/input-pad-design.md`; these are series insertion points only, not a complete pad |
+| Series insertion footprints | R9–R16 on Mk IV; R1–R8 on older Rev K | Signal path series position | Link for direct input; leave open only with verified pad harness. See [input pad design](input-pad-design.md). |
 
 ### Notes
 
-- 470 kΩ bleed resistors bias the differential input to mid-rail when no source is connected.
+- The 470 kΩ resistors discharge the **connector-side** coupling-capacitor terminals to AGND; the codec establishes its own DC input bias after the capacitors.
 - Coupling capacitors: 1 µF is sufficient for line-level inputs; 10 µF acceptable for conservative low-frequency margin.
-- 50 V rating is acceptable if mechanically fitting, but is not required for normal TRS line-level input; ≥ 10 V is the minimum electrical requirement.
+- A 50 V rating is acceptable if mechanically fitting. Select the voltage rating from the actual voltage across the capacitor including DC and transients; do not treat a capacitor rating as evidence of high-level or phantom-safe input operation.
 - Normal non-phantom TRS line inputs do not require non-polarised 50 V capacitors unless specifically called out in the source files.
-- The series footprints (R9–R16) allow future insertion of a series element for a balanced attenuator. A complete H-pad also requires shunt element(s) — verify against wing board layout.
+- Mk IV copper files confirm R9–R16 series and R1–R8 bleeders; the older Rev K schematic has opposite designator groups. R9 pad order differs from all other Mk IV series parts. Verify actual PCB revision and each pad; [the proposed four-channel input pad harness](input-pad-design.md) connects before the coupling capacitors.
 
 ---
 
@@ -44,7 +44,7 @@ This document provides a population reference for the various wing board variant
 |---|---|---|---|
 | Coupling capacitors | 100 µF preferred (electrolytic, ≥ 10 V) | C1–C8 (each channel hot+cold) | AC coupling, DC blocking on output; larger value for better LF response |
 | Bleed resistors | Check schematic/silkscreen before populating or omitting | — | Behaviour depends on actual board design — verify before deciding |
-| Output protection resistors | 47 Ω | R1–R8 (series on hot+cold) | Limit short-circuit current from codec output |
+| Output protection resistors | 47 Ω | R9–R16 on Mk IV; R1–R8 on older Rev K (series on hot+cold) | Limit short-circuit current from codec output |
 
 ### Notes
 

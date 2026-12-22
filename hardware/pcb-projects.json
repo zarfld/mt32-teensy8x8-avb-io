@@ -31,6 +31,27 @@
           "args": []
         }
       ]
+    },
+    {
+      "id": "input-pad",
+      "project": "hardware/input-pad/kicad/input-pad",
+      "submodules": [
+        "external/Teensy8x8AudioBoard"
+      ],
+      "reference_checks": [
+        {
+          "id": "mkiv-wing-padmap",
+          "script": "scripts/validate_input_pad_reference.py",
+          "args": []
+        }
+      ],
+      "design_checks": [
+        {
+          "id": "attenuator-netlist",
+          "script": "scripts/validate_input_pad.py",
+          "args": []
+        }
+      ]
     }
   ]
 }

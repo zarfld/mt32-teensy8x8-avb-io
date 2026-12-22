@@ -78,7 +78,7 @@ Using the verified pin map from issues #1–#3, create the first draft KiCad sch
 **Type:** Hardware Task  
 **Priority:** Low  
 **Description:**  
-Design and build a prototype balanced H-pad for the input pad targets in `docs/input-pad-design.md`. Test with a known +4 dBu and +18 dBu source. Measure insertion loss, CMRR, and frequency response. Document results.
+Tracked as [GitHub issue #9](https://github.com/zarfld/mt32-teensy8x8-avb-io/issues/9). Design and build a four-channel symmetric balanced attenuator for the input-pad targets in `docs/input-pad-design.md`; test at known +4 dBu and up to +24 dBu balanced in the −20 dB mode after low-level checks. Measure clipping, insertion loss, CMRR, noise/distortion and frequency response. Do not treat the schematic as hardware acceptance.
 
 ---
 
