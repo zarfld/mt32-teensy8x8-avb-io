@@ -41,7 +41,7 @@ The **first milestone** is a working 8-input / 8-output audio path between the M
 
 The Teensy8x8AudioBoard is an acceptable bring-up platform even though it does not provide +24 dBu pro-line headroom. Future work may include:
 
-- Input attenuation pads for hot pro-line (+18/+24 dBu) sources.
+- [Four-channel passive input pad](hardware/input-pad/README.md) for balanced +24 dBu — schematic candidate only, PCB and hardware acceptance pending ([#9](https://github.com/zarfld/mt32-teensy8x8-avb-io/issues/9)).
 - Active balanced line receivers.
 - Higher-headroom output stages.
 - A custom MT32 daughterboard replacing the interposer.

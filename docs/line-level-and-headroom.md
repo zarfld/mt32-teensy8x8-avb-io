@@ -12,9 +12,7 @@ When discussing audio voltage levels, this project uses the following convention
 - **dBm** — power level referenced to 1 mW into a **specified load impedance**. Use dBm **only when a load impedance is explicitly stated** (commonly 600 Ω). Do not use dBm to describe a voltage level without stating the load.
 - **Do not mix dBu and dBm for the same line-level statement** without explicitly stating the load.
 
-Where this document previously said "+10 dBu / +10 dBm class", read as:
-
-> approximately +10 dBu-class voltage level — depending on loading and actual measurement; "+10 dBm" only applies if explicitly specified into a defined load (typically 600 Ω).
+The upstream AudioBoard notes associate 1.42 Vrms differential with +10 dBm. The voltage converts to approximately +5.26 dBu, not +10 dBu. Treat the quoted voltage as a provisional input and output level; verify ADC clipping and the actual headphone-driver output configuration by measurement.
 
 ---
 
@@ -36,7 +34,7 @@ This is acceptable for prototype bring-up and functional testing. It is **not** 
 
 Based on the TLV320AIC3104 datasheet and the Teensy8x8AudioBoard design:
 
-- Output maximum level is roughly in the **approximately +10 dBu-class voltage level** (differential output), depending on load impedance and specific board configuration. ("+10 dBm" would only apply if explicitly specified into a defined 600 Ω load.)
+- The upstream notes give 1.42 Vrms differential output (~+5.26 dBu). Actual headphone-driver output level depends on the configuration and load; measure it. The TI differential line-output specification must not be substituted for an unmeasured headphone-output path.
 - These figures are working estimates. Actual measurements must be taken from the board under test. See `docs/test-equipment.md` and `docs/bringup-plan.md`, Stage 5.
 
 ### 3. Codec Input Range Is Limited
@@ -47,14 +45,14 @@ For signals that routinely sit at **+4 dBu nominal balanced line** the codec may
 
 ### 4. +4 dBu Nominal Balanced Line Is Likely Achievable
 
-With appropriate gain staging and the differential inputs of the TLV320AIC3104, **+4 dBu nominal balanced line input** is a realistic target for this prototype. Peaks at +10–+14 dBu are likely within reach. Peaks at +18 or +24 dBu are not without an input pad.
+With appropriate gain staging and the differential inputs of the TLV320AIC3104, **+4 dBu nominal balanced line input** is a realistic target for this prototype. At the provisional 1.42 Vrms full scale (+5.26 dBu), +4 dBu already leaves only about 1.26 dB of headroom. Do not assume +10 to +14 dBu peaks are accepted without a verified analog attenuation configuration.
 
 ### 5. Input Pads Are Required for Full Pro-Line Compliance
 
 For hot pro-line sources (+18/+24 dBu peaks):
 
-- A passive balanced H-pad or symmetric attenuator is the simplest solution.
-- Target switch positions: 0 dB (bypass), approximately −12 dB, approximately −20 dB.
+- A passive balanced attenuator is the simplest prototype. The [Rev A tapped-ladder candidate](input-pad-design.md) deliberately attenuates common mode as well as differential signal; measure CMRR with source imbalance.
+- Target switch positions: 0 dB, approximately −12 dB, approximately −20 dB. The -20 dB mode is intended for balanced +24 dBu; the -12 dB mode is not guaranteed for +18 dBu. No high-level TS or phantom support is established.
 - See [`docs/input-pad-design.md`](input-pad-design.md) for the preliminary pad design notes.
 
 ### 6. Transformers Are Not the Default Level-Conversion Approach

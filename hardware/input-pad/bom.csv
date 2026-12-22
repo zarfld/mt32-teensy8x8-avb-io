@@ -1,0 +1,9 @@
+References,Qty,Value,Type,Footprint,Population,Requirement
+"R1 R4 R7 R10 R13 R16 R19 R22",8,8.25k,Axial metal film,7.62mm pitch,Fit candidate,0.1% 0.25W; match hot/cold resistor ratios
+"R2 R5 R8 R11 R14 R17 R20 R23",8,1.69k,Axial metal film,7.62mm pitch,Fit candidate,0.1% 0.25W; match hot/cold resistor ratios
+"R3 R6 R9 R12 R15 R18 R21 R24",8,1.13k,Axial metal film,7.62mm pitch,Fit candidate,0.1% 0.25W; match hot/cold resistor ratios
+"J1 J2 J3 J4",4,1x5,Pin header,2.54mm pitch,Fit candidate,Unkeyed bench harness; verify pin 1
+"J5 J6 J7 J8",4,2x6,Pin header,2.54mm pitch,Fit candidate,Two shunts per channel only
+"C1 C2 C3 C4 C5 C6 C7 C8",8,100pF,C0G ceramic,2.50mm pitch,DNP,Experimental matched RF pair; 50V candidate
+External,8,2.54mm,Shorting shunt,2.54mm pitch,Fit on -20 pair initially,No live mode change
+External,4,5-wire harness,Wire/connector,TBD,Prototype,Must verify wing pad mapping and grounding
